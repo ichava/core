@@ -76,6 +76,26 @@
                 "illustration": 0
             },
             "visibility": "public"
+        },
+        {
+            "key": "healthicons",
+            "package": "ichava/icon-sets-healthicons",
+            "repository": "ichava/icon-sets-healthicons",
+            "title": "Health Icons",
+            "description": "Health Icons, the free public-domain icon set for health projects: 776 icons in outline and filled at 48 px, and the 288 redrawn at 24 px.",
+            "license": "MIT (code) / CC0-1.0 (icons)",
+            "icon_count": 2128,
+            "variants": [
+                "outline",
+                "filled",
+                "outline-24px",
+                "filled-24px"
+            ],
+            "icon_counts": {
+                "icon": 2128,
+                "illustration": 0
+            },
+            "visibility": "public"
         }
     ],
     "synced_at": "2026-11-25T11:53:41Z"

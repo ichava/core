@@ -4,6 +4,10 @@ All notable changes to `ichava/core` follow [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Added
+
+- **`icon-sets.json` offers Health Icons** (owner, 2026-11-26): `ichava/icon-sets-healthicons`, 2,128 icons in four variants (`outline`, `filled`, `outline-24px`, `filled-24px`), CC0-1.0 icons. The entry carries the six fields `IconSetCatalogService` requires, taken from the pack's `config.json`; `latest_version` is left for the nightly sync to fill once the pack has a tag. `docs/installation.md`'s pack table gains its row, which `InstallationPackTableTest` holds to the catalog.
+
 ## [0.1.0] - 2026-11-13
 
 First release of `ichava/core`. The repository is published as a single commit; the 0.1.x tags cut between 2026-10-23 and 2026-10-27 (v0.1.0 to v0.1.3) are folded into this release, and their notes are kept below under *Archived history*.
