@@ -71,8 +71,17 @@ final class AutoSeedIconsOnRegistration
         $metadataName = $event->metadata['package_name'] ?? null;
         $packageName = is_string($metadataName) ? $metadataName : $event->name;
 
-        // Skip if package already has icons in database (prevents duplicate seeding)
-        if ($this->packageHasIcons($packageName)) {
+        // Skip if package already has icons in database (prevents duplicate seeding).
+        // An unreadable database is unavailable, not empty: seeding into it would
+        // fail too, so skip and say why.
+        $hasIcons = $this->packageHasIcons($packageName);
+        if ($hasIcons === null) {
+            $this->logger->warning("Database unavailable, skipping auto-seed for: {$packageName}");
+
+            return;
+        }
+
+        if ($hasIcons) {
             $this->logger->debug("Package already seeded, skipping: {$packageName}");
 
             return;
@@ -164,15 +173,17 @@ final class AutoSeedIconsOnRegistration
     }
 
     /**
-     * Check if package already has icons in database
+     * Whether the package already has icons in the database; null when the
+     * database cannot be read.
      */
-    private function packageHasIcons(string $packageName): bool
+    private function packageHasIcons(string $packageName): ?bool
     {
         try {
             return Icon::where('package', $packageName)->exists();
         } catch (Throwable $e) {
-            // If we can't check, assume not seeded
-            return false;
+            $this->logger->debug('Could not check for seeded icons', ['package' => $packageName, 'error' => $e->getMessage()]);
+
+            return null;
         }
     }
 

@@ -4,6 +4,16 @@ All notable changes to `ichava/core` follow [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Changed
+
+- The README no longer shows a Packagist version badge. Packagist has no `ichava/core`, so the badge rendered as "invalid" and claimed an install path that does not exist; a line under the badges says installs come from the GitHub tags.
+
+### Fixed
+
+- **Failures that were swallowed are reported.** `IconCacheService`'s eight `catch` blocks that returned `false` silently now log a warning naming the method; the seed job's search-text refresh, whose comment said "Log but don't fail" and logged nothing, now counts failures and logs them once per chunk; `InformationService::getFtsLanguages()` logs before returning `[]`; and the icon manifest records a set that fails to load under `_stats.skipped` and names it in the file header instead of dropping it unseen.
+- **An unreadable database no longer reads as "not seeded".** The auto-seed listener treated any error while checking for a pack's icons as "no icons yet" and went on to seed into the database it could not read. It now treats the database as unavailable, logs a warning and skips (auto-seeding is off by default).
+- **The tests hold no credential literal.** `HostUserTest` generates its password with `TestCredentials`, and a new `NoLiteralCredentialsTest` (package-tools' `AssertsNoLiteralCredentials`, floor 150 files) fails on any literal left behind; it was seen failing on the old `'not-a-real-hash'` first.
+
 ## [0.1.0] - 2026-11-13
 
 First release of `ichava/core`. The repository is published as a single commit; the 0.1.x tags cut between 2026-10-23 and 2026-10-27 (v0.1.0 to v0.1.3) are folded into this release, and their notes are kept below under *Archived history*.

@@ -145,6 +145,8 @@ final class IconCacheService
 
             return true;
         } catch (Exception $e) {
+            $this->logger->warning('Ichava cache: clearWatcher() failed', ['error' => $e->getMessage()]);
+
             return false;
         }
     }
@@ -267,6 +269,8 @@ final class IconCacheService
         try {
             return cache()->forget($this->buildKey($key));
         } catch (Exception $e) {
+            $this->logger->warning('Ichava cache: forget() failed', ['error' => $e->getMessage()]);
+
             return false;
         }
     }
@@ -285,6 +289,8 @@ final class IconCacheService
 
             return true;
         } catch (Exception $e) {
+            $this->logger->warning('Ichava cache: flush() failed', ['error' => $e->getMessage()]);
+
             return false;
         }
     }
@@ -345,6 +351,8 @@ final class IconCacheService
 
             return $this->flush();
         } catch (Exception $e) {
+            $this->logger->warning('Ichava cache: flushPrefix() failed', ['error' => $e->getMessage()]);
+
             return false;
         }
     }
@@ -433,6 +441,8 @@ final class IconCacheService
 
             return $this->write($path, $content);
         } catch (Exception $e) {
+            $this->logger->warning('Ichava cache: refresh() failed', ['error' => $e->getMessage()]);
+
             return false;
         }
     }
@@ -515,6 +525,8 @@ final class IconCacheService
 
             return $result;
         } catch (Exception $e) {
+            $this->logger->warning('Ichava cache: isHealthy() failed', ['error' => $e->getMessage()]);
+
             return false;
         }
     }
@@ -567,6 +579,8 @@ final class IconCacheService
         try {
             return (bool) cache()->store('file')->forget($key);
         } catch (Exception $e) {
+            $this->logger->warning('Ichava cache: safeForget() failed', ['error' => $e->getMessage()]);
+
             return false;
         }
     }
@@ -645,6 +659,8 @@ final class IconCacheService
 
             return $result;
         } catch (Exception $e) {
+            $this->logger->warning('Ichava cache: isAvailable() failed', ['error' => $e->getMessage()]);
+
             return false;
         }
     }

@@ -279,7 +279,7 @@ final class SeedIconsJob implements ShouldQueue
         });
 
         if ($suspended) {
-            $this->refreshSearchText($iconData);
+            $this->refreshSearchText($iconData, $logger);
         }
 
         // Cleanup
@@ -443,7 +443,7 @@ final class SeedIconsJob implements ShouldQueue
      *
      * @param array<int, array<string, mixed>> $iconData
      */
-    protected function refreshSearchText(array $iconData): void
+    protected function refreshSearchText(array $iconData, IchavaLogger $logger): void
     {
         // Bulk refresh search text for processed icons
         $paths = Arr::pluck($iconData, 'path');
@@ -451,15 +451,29 @@ final class SeedIconsJob implements ShouldQueue
             ->whereIn('path', $paths)
             ->pluck('id');
 
-        // Process in chunks to avoid memory issues
+        // Process in chunks to avoid memory issues. A failed refresh leaves that
+        // icon's search text stale but must not fail the chunk, so failures are
+        // counted and reported once rather than per icon.
+        $failed = 0;
+        $lastError = null;
         foreach ($iconIds->chunk(100) as $chunk) {
             foreach ($chunk as $iconId) {
                 try {
                     DB::statement('SELECT refresh_ichava_icon_search_text(?)', [$iconId]);
                 } catch (Exception $e) {
-                    // Log but don't fail
+                    $failed++;
+                    $lastError = $e->getMessage();
                 }
             }
+        }
+
+        if ($failed > 0) {
+            $logger->warning('Ichava seeding: search text refresh failed for some icons', [
+                'package' => $this->packageName,
+                'failed'  => $failed,
+                'total'   => $iconIds->count(),
+                'error'   => $lastError,
+            ]);
         }
     }
 

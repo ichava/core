@@ -21,6 +21,7 @@ use Simtabi\Laranail\Ichava\Events\IconRegistrationEvent;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Simtabi\Laranail\Ichava\Contracts\OwnerPreferenceStore;
 use Simtabi\Laranail\Ichava\Services\IconPreferenceService;
+use Simtabi\Laranail\Package\Tools\Testing\TestCredentials;
 use Simtabi\Laranail\Ichava\Support\OwnerAwarePreferenceStore;
 use Simtabi\Laranail\Ichava\Tests\Support\InMemoryOwnerPreferenceStore;
 
@@ -36,7 +37,7 @@ function hostUser(array $attributes = []): GenericUser
         'id'       => 42,
         'name'     => 'Ada',
         'email'    => 'ada@example.test',
-        'password' => 'not-a-real-hash',
+        'password' => TestCredentials::password(),
         ...$attributes,
     ]);
 }

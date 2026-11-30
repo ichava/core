@@ -318,6 +318,8 @@ final class InformationService
                 'description' => '-',
             ], $languages);
         } catch (Exception $e) {
+            $this->logger->warning('Ichava info: could not read the full-text search languages', ['error' => $e->getMessage()]);
+
             return [];
         }
     }
