@@ -288,7 +288,11 @@ final class InfoCommand extends BaseCommand
         $this->line('<options=bold>' . __('ichava/ichava-core::commands.info.health.title') . '</>');
         $this->detail(__('ichava/ichava-core::commands.info.health.packages', ['count' => $health->packages]));
         $this->detail(__('ichava/ichava-core::commands.info.health.conflicts', ['count' => count($health->conflicts, COUNT_RECURSIVE) - count($health->conflicts)]));
-        $this->detail(__('ichava/ichava-core::commands.info.health.orphans', ['list' => $health->orphans === [] ? '-' : implode(', ', $health->orphans)]));
+        $this->detail(__('ichava/ichava-core::commands.info.health.orphans', ['list' => match (true) {
+            $health->orphans === null => __('ichava/ichava-core::commands.info.health.unavailable'),
+            $health->orphans === []   => '-',
+            default                   => implode(', ', $health->orphans),
+        }]));
         $this->detail(__('ichava/ichava-core::commands.info.health.unregistered', ['count' => $health->discovery['total_unregistered']]));
         $this->detail(__('ichava/ichava-core::commands.info.health.last_scan', ['time' => $health->lastScan ?? $never]));
         $this->detail(__('ichava/ichava-core::commands.info.health.last_rebuild', ['time' => Coerce::stringOrNull($health->lastRebuild['at'] ?? null) ?? $never]));
@@ -334,7 +338,11 @@ final class InfoCommand extends BaseCommand
             'auth'       => [__('ichava/ichava-core::commands.info.doctor.auth'), app()->bound('auth') ? true : Status::Warning, Coerce::stringOrNull(config('ichava.ichava-core.auth.guard')) ?? __('ichava/ichava-core::commands.info.doctor.default_guard')],
             'gates'      => [__('ichava/ichava-core::commands.info.doctor.gates'), $gateDefined ? true : Status::Warning, null],
             'routes'     => [__('ichava/ichava-core::commands.info.doctor.routes'), $routes !== [] ? true : Status::Warning, (string) count($routes)],
-            'orphans'    => [__('ichava/ichava-core::commands.info.doctor.orphans'), $health->orphans === [] ? true : Status::Warning, $health->orphans === [] ? null : implode(', ', $health->orphans)],
+            'orphans'    => [__('ichava/ichava-core::commands.info.doctor.orphans'), $health->orphans === [] ? true : Status::Warning, match (true) {
+                $health->orphans === null => __('ichava/ichava-core::commands.info.health.unavailable'),
+                $health->orphans === []   => null,
+                default                   => implode(', ', $health->orphans),
+            }],
             // Registration cannot stop a later provider overwriting the short
             // alias, so the live map is read after boot.
             'component.short_prefix_shadowed' => [__('ichava/ichava-core::commands.info.doctor.short_prefix_shadowed'), $shadowed === null ? true : Status::Warning, $shadowed],

@@ -92,11 +92,15 @@ class IconDiscoveryService
     }
 
     /**
-     * Get packages that are registered but missing from composer.lock
+     * Packages with seeded icon rows that no registered pack owns.
      *
-     * @return list<string>
+     * Null when the rows cannot be read (no table, the database down): that is
+     * "unknown", not "no orphans", and callers must say so rather than report a
+     * clean install.
+     *
+     * @return list<string>|null
      */
-    public function getOrphanedPackages(): array
+    public function getOrphanedPackages(): ?array
     {
         // Rows left behind after a pack is removed: packages that still have
         // seeded icons but that no registered pack owns. This used to compare
@@ -106,7 +110,7 @@ class IconDiscoveryService
         try {
             $packages = Icon::query()->distinct()->pluck('package')->all();
         } catch (Throwable) {
-            return [];
+            return null;
         }
 
         $registered = $this->registry->all();

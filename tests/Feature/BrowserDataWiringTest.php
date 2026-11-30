@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
 use Simtabi\Laranail\Ichava\Ichava;
+use Illuminate\Support\Facades\Schema;
 use Simtabi\Laranail\Ichava\Models\Icon;
 use Simtabi\Laranail\Package\Tools\Package;
 use Simtabi\Laranail\Ichava\Data\VariantData;
@@ -153,9 +154,24 @@ it('reports status without server paths: orphans, last rebuild, logging', functi
     $json = json_encode($status->toArray());
 
     expect($status->orphans)->toBe(['gone/pack'])
+        ->and($status->toArray())->toMatchArray(['orphans' => ['gone/pack'], 'orphansKnown' => true])
         ->and($status->lastRebuild)->toMatchArray(['icon_count' => 3, 'build_time_ms' => 12.5])
         ->and($status->logging['channel'])->toBe('ichava')
         ->and($json)->not->toContain(dirname(__DIR__, 2));
+});
+
+it('reports orphans as unknown, never as none, when the icon rows cannot be read', function (): void {
+    // The case getOrphanedPackages() used to hide: an unreadable table read as
+    // "no orphaned rows", a clean bill of health for an install it could not see.
+    Schema::drop('ichava_icons');
+
+    $status = app(Ichava::class)->status();
+
+    expect($status->orphans)->toBeNull()
+        ->and($status->toArray())->toMatchArray(['orphans' => [], 'orphansKnown' => false]);
+
+    test()->artisan('ichava::ichava-core.info', ['type' => 'status'])
+        ->expectsOutputToContain('unavailable (icon rows could not be read)');
 });
 
 it('prints health on info status and checks the install with doctor', function (): void {
