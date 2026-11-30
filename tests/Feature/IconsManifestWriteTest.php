@@ -56,3 +56,27 @@ it("records each set's real base path, not null", function (): void {
         $this->assertDirectoryExists($set['path'], "{$name}'s path is not its directory");
     }
 });
+
+it('names a set that fails to load instead of dropping it unseen', function (): void {
+    // compile() used to `continue` past a set whose icons could not be read,
+    // so the manifest simply lacked it and nothing said why.
+    $dir = sys_get_temp_dir() . '/ichava-manifest-broken-' . bin2hex(random_bytes(4));
+    mkdir($dir, 0755, true);
+    $config = Simtabi\Laranail\Ichava\Services\IconSetBuilder::make('broken/pack')->setBasePath($dir)->config();
+
+    $set = Mockery::mock(Simtabi\Laranail\Ichava\Contracts\IconSetInterface::class);
+    $set->shouldReceive('config')->andReturn($config);
+    $set->shouldReceive('all')->andThrow(new RuntimeException('unreadable pack'));
+    $set->shouldIgnoreMissing();
+
+    $registry = $this->app->make(IconRegistry::class);
+    $registry->registerIconSet('broken/pack', $set, ['package_name' => 'broken/pack', 'icon_set_name' => 'broken/pack', 'base_path' => $dir]);
+
+    $manifest = new IconsManifest(new Filesystem, $this->path);
+    expect($manifest->write($registry))->toBeTrue();
+
+    expect($manifest->load()['_stats']['skipped'] ?? null)->toBe(['broken/pack' => 'unreadable pack'])
+        ->and((string) file_get_contents($this->path))->toContain('// Skipped (failed to load): broken/pack');
+
+    @rmdir($dir);
+});

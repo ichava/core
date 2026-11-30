@@ -17,7 +17,7 @@ final readonly class StatusData
     /**
      * @param array<string, mixed> $lifecycle Stage, checks and icon count
      * @param array<string, mixed> $conflicts Registry conflicts, by kind
-     * @param list<string> $orphans Packages with seeded rows that no registered pack owns
+     * @param list<string>|null $orphans Packages with seeded rows that no registered pack owns; null when the rows could not be read
      * @param array{total_discovered: int, total_registered: int, total_unregistered: int, unregistered_list: list<string>} $discovery
      * @param array{enabled: bool, performance: bool, security: bool, channel: string, seeding_channel: string} $logging
      * @param array<string, mixed>|null $lastRebuild Counts, duration and time of the last cache rebuild
@@ -26,7 +26,7 @@ final readonly class StatusData
         public array $lifecycle,
         public int $packages,
         public array $conflicts,
-        public array $orphans,
+        public ?array $orphans,
         public array $discovery,
         public ?string $lastScan,
         public array $logging,
@@ -43,12 +43,15 @@ final readonly class StatusData
         return [
             'lifecycle' => $this->lifecycle,
             'registry'  => ['packages' => $this->packages, 'conflicts' => $this->conflicts],
-            'orphans'   => $this->orphans,
-            'discovery' => $this->discovery,
-            'watcher'   => ['lastScan' => $this->lastScan],
-            'logging'   => $this->logging,
-            'cache'     => ['lastRebuild' => $this->lastRebuild],
-            'render'    => ['optimizationLevel' => $this->optimizationLevel, 'fingerprint' => $this->renderFingerprint],
+            // Still a list on the wire, so a consumer that only counts it keeps working;
+            // orphansKnown says whether that list is real or the rows were unreadable.
+            'orphans'      => $this->orphans ?? [],
+            'orphansKnown' => $this->orphans !== null,
+            'discovery'    => $this->discovery,
+            'watcher'      => ['lastScan' => $this->lastScan],
+            'logging'      => $this->logging,
+            'cache'        => ['lastRebuild' => $this->lastRebuild],
+            'render'       => ['optimizationLevel' => $this->optimizationLevel, 'fingerprint' => $this->renderFingerprint],
         ];
     }
 }
