@@ -179,7 +179,7 @@ Every key below is read where it claims to act, so a published (and `config:cach
 | `queue.connection` | the connection seeding jobs are pushed to; null keeps the default |
 | `database.smart_queue_threshold` | packs with fewer icons seed synchronously without `--sync` |
 | `optimization.level` and the four pass flags | the SVG optimiser; a flag set to `true`/`false` overrides that pass, null follows the level; both are part of the render cache key |
-| `test.enabled`, `test.path` | whether, and from where, the bundled test set registers (keep `default_set` pointing at a real pack when it is off) |
+| `test.enabled`, `test.path` | whether, and from where, the bundled test set registers: on by default only when `APP_ENV` is `local` or `testing` (`ICHAVA_TEST_ICONS_ENABLED` overrides it); keep `default_set` pointing at a real pack when it is off |
 | `defaults.class`, `defaults.attributes` | attributes on every `<x-ichava::icon>`; the class only when the caller passes no class and no size |
 | `separators.category` | the separator between category and icon; must differ from `separators.path` |
 | `registry.strict_conflicts` | throw on a set-name, prefix or Blade-component clash instead of warning (default off) |

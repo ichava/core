@@ -6,6 +6,7 @@ All notable changes to `ichava/core` follow [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- **The bundled test set registers only where its fixtures are used.** `test.enabled` was a literal `true`, so a production site listed "Test Icons Collection" (4 icons) as a pack; ichava.com did on 2026-11-30. It is now `ICHAVA_TEST_ICONS_ENABLED`, defaulting to on only when `APP_ENV` is `local` or `testing`, the same rule as `components.test_icons`. A site that wants it in production sets `ICHAVA_TEST_ICONS_ENABLED=true`. Rows already seeded for it stay until `php artisan ichava::ichava-core.database unseed --package=ichava/test-icons`; `info doctor` reports them as orphaned until then.
 - The README no longer shows a Packagist version badge. Packagist has no `ichava/core`, so the badge rendered as "invalid" and claimed an install path that does not exist; a line under the badges says installs come from the GitHub tags.
 
 ### Fixed
