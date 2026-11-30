@@ -6,6 +6,8 @@ parameters:
     paths:
         - src
     tmpDir: .phpstan.cache
+    bootstrapFiles:
+        - phpstan-bootstrap.php
     treatPhpDocTypesAsCertain: false
 
     # Every directory under src/ is analysed; nothing is excluded. The two
