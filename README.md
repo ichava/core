@@ -1,9 +1,10 @@
 # ichava/core
 
-[![Packagist](https://img.shields.io/packagist/v/ichava/core)](https://packagist.org/packages/ichava/core)
 [![Tests](https://github.com/ichava/core/actions/workflows/tests.yml/badge.svg)](https://github.com/ichava/core/actions/workflows/tests.yml)
 [![Static analysis](https://github.com/ichava/core/actions/workflows/code-quality.yml/badge.svg)](https://github.com/ichava/core/actions/workflows/code-quality.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+No registry badge: `ichava/core` is not on Packagist, and installs come from the GitHub tags.
 
 > The engine for the Ichava Laravel icon ecosystem: icon registry, queue-backed seeder, DOM-based SVG sanitiser, icon cache, and the base `<x-ichava::icon>` Blade component, with zero HTTP surface.
 

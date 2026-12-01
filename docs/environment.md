@@ -24,6 +24,7 @@ Applied at provider registration so heavy operations (seeding 100k+ icons, batch
 | `ICHAVA_MAX_FILE_SIZE` | `2_097_152` | Top-level guard read by `SvgDriver` before loading from disk (bytes) | `ichava.ichava-core.max_file_size` |
 | `ICHAVA_SVG_MAX_BYTES` | `4500000` | Largest SVG the sanitiser parses (bytes); checked before parsing | `ichava.ichava-core.svg.max_bytes` |
 | `ICHAVA_SVG_MAX_ELEMENTS` | `30000` | Most elements the sanitiser walks before refusing the file | `ichava.ichava-core.svg.max_elements` |
+| `ICHAVA_TEST_ICONS_ENABLED` | `true` when `APP_ENV` is `local` or `testing`, else `false` | Register core's bundled test set ("Test Icons Collection"). Off in production, so a site never lists the fixture as a pack | `ichava.ichava-core.test.enabled` |
 
 ## Kinds
 
