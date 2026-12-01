@@ -74,6 +74,7 @@ the repositories block in step 1, then require it. Some of the public ones:
 | `ichava/icon-sets-flag` | 542 | `https://github.com/ichava/icon-sets-flag` |
 | `ichava/icon-sets-twemoji` | 3,444 | `https://github.com/ichava/icon-sets-twemoji` |
 | `ichava/icon-sets-openmoji` | 8,990 | `https://github.com/ichava/icon-sets-openmoji` |
+| `ichava/icon-sets-healthicons` | 2,128 | `https://github.com/ichava/icon-sets-healthicons` |
 
 ```bash
 composer require ichava/icon-sets-tabler:^0.1

@@ -4,6 +4,10 @@ All notable changes to `ichava/core` follow [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Added
+
+- **`icon-sets.json` offers Health Icons** (owner, 2026-11-26): `ichava/icon-sets-healthicons`, 2,128 icons in four variants (`outline`, `filled`, `outline-24px`, `filled-24px`), CC0-1.0 icons. The entry carries the six fields `IconSetCatalogService` requires, taken from the pack's `config.json`; `latest_version` is left for the nightly sync to fill once the pack has a tag. `docs/installation.md`'s pack table gains its row, which `InstallationPackTableTest` holds to the catalog.
+
 ### Changed
 
 - **The bundled test set registers only where its fixtures are used.** `test.enabled` was a literal `true`, so a production site listed "Test Icons Collection" (4 icons) as a pack; ichava.com did on 2026-11-30. It is now `ICHAVA_TEST_ICONS_ENABLED`, defaulting to on only when `APP_ENV` is `local` or `testing`, the same rule as `components.test_icons`. A site that wants it in production sets `ICHAVA_TEST_ICONS_ENABLED=true`. Rows already seeded for it stay until `php artisan ichava::ichava-core.database unseed --package=ichava/test-icons`; `info doctor` reports them as orphaned until then.
