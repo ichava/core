@@ -8,6 +8,19 @@ All notable changes to `ichava/core` follow [Keep a Changelog](https://keepachan
 
 - **`icon-sets.json` offers Health Icons** (owner, 2026-11-26): `ichava/icon-sets-healthicons`, 2,128 icons in four variants (`outline`, `filled`, `outline-24px`, `filled-24px`), CC0-1.0 icons. The entry carries the six fields `IconSetCatalogService` requires, taken from the pack's `config.json`; `latest_version` is left for the nightly sync to fill once the pack has a tag. `docs/installation.md`'s pack table gains its row, which `InstallationPackTableTest` holds to the catalog.
 
+### Changed
+
+- **The bundled test set registers only where its fixtures are used.** `test.enabled` was a literal `true`, so a production site listed "Test Icons Collection" (4 icons) as a pack; ichava.com did on 2026-11-30. It is now `ICHAVA_TEST_ICONS_ENABLED`, defaulting to on only when `APP_ENV` is `local` or `testing`, the same rule as `components.test_icons`. A site that wants it in production sets `ICHAVA_TEST_ICONS_ENABLED=true`. Rows already seeded for it stay until `php artisan ichava::ichava-core.database unseed --package=ichava/test-icons`; `info doctor` reports them as orphaned until then.
+- The README no longer shows a Packagist version badge. Packagist has no `ichava/core`, so the badge rendered as "invalid" and claimed an install path that does not exist; a line under the badges says installs come from the GitHub tags.
+
+### Fixed
+
+- **An unreadable icon table no longer reports "no orphaned rows".** `IconDiscoveryService::getOrphanedPackages()` returned `[]` on any database error, so `ichava::ichava-core.info status` and `doctor` and the browser's `/status` gave a clean bill of health for rows they could not read. It now returns `null`; `StatusData::$orphans` is `?array`, `info` prints "unavailable (icon rows could not be read)" and `doctor` warns. On the wire `orphans` stays a list and a new `orphansKnown` says whether it is real, so existing consumers keep working. A test drops the table and was seen failing on the old code first.
+- **PHPStan knows db-tools' query macros.** `phpstan-bootstrap.php` registers them as the service provider does, so Larastan stops rejecting `orWhereLiteralLike` and `orWhereJsonArrayLiteralLike` in `Icon::scopeFuzzySearch` (3 errors on a fresh install: Larastan had accepted only `whereLiteralLike`, as a dynamic `where{Column}` call).
+- **Failures that were swallowed are reported.** `IconCacheService`'s eight `catch` blocks that returned `false` silently now log a warning naming the method; the seed job's search-text refresh, whose comment said "Log but don't fail" and logged nothing, now counts failures and logs them once per chunk; `InformationService::getFtsLanguages()` logs before returning `[]`; and the icon manifest records a set that fails to load under `_stats.skipped` and names it in the file header instead of dropping it unseen.
+- **An unreadable database no longer reads as "not seeded".** The auto-seed listener treated any error while checking for a pack's icons as "no icons yet" and went on to seed into the database it could not read. It now treats the database as unavailable, logs a warning and skips (auto-seeding is off by default).
+- **The tests hold no credential literal.** `HostUserTest` generates its password with `TestCredentials`, and a new `NoLiteralCredentialsTest` (package-tools' `AssertsNoLiteralCredentials`, floor 150 files) fails on any literal left behind; it was seen failing on the old `'not-a-real-hash'` first.
+
 ## [0.1.0] - 2026-11-13
 
 First release of `ichava/core`. The repository is published as a single commit; the 0.1.x tags cut between 2026-10-23 and 2026-10-27 (v0.1.0 to v0.1.3) are folded into this release, and their notes are kept below under *Archived history*.

@@ -57,7 +57,8 @@ final class IconsManifest
         $content .= "// Ichava Icon Manifest\n";
         $content .= "// Generated: {$stats['built_at']}\n";
         $content .= "// Total Icons: {$stats['total_icons']}\n";
-        $content .= "// Total Sets: {$stats['total_sets']}\n\n";
+        $content .= "// Total Sets: {$stats['total_sets']}\n";
+        $content .= $stats['skipped'] === [] ? "\n" : '// Skipped (failed to load): ' . implode(', ', array_keys($stats['skipped'])) . "\n\n";
         $content .= 'return ' . var_export($manifest, true) . ";\n";
 
         $tempPath = $this->manifestPath . '.tmp.' . bin2hex(random_bytes(4));
@@ -249,7 +250,7 @@ final class IconsManifest
      *
      * @return array{
      *     0: array<string, array<string, mixed>>,
-     *     1: array{total_icons: int, total_sets: int, built_at: string, sets: array<string, array{count: int, variants: int, categories: int}>}
+     *     1: array{total_icons: int, total_sets: int, built_at: string, sets: array<string, array{count: int, variants: int, categories: int}>, skipped: array<string, string>}
      * }
      */
     private function compile(IconRegistry $registry): array
@@ -260,6 +261,7 @@ final class IconsManifest
             'total_sets'  => 0,
             'built_at'    => now()->toIso8601String(),
             'sets'        => [],
+            'skipped'     => [],
         ];
 
         foreach ($registry->sets() as $setName) {
@@ -309,7 +311,10 @@ final class IconsManifest
 
                 $compiled[$setName] = $icons;
             } catch (Exception $e) {
-                // Skip sets that fail to load
+                // A set that fails to load is left out of the manifest, and named
+                // in the stats so the build reports it instead of hiding it.
+                $stats['skipped'][$setName] = $e->getMessage();
+
                 continue;
             }
         }

@@ -322,6 +322,7 @@ return [
         'health' => [
             'title'        => 'Health',
             'never'        => 'never',
+            'unavailable'  => 'unavailable (icon rows could not be read)',
             'packages'     => 'Registered packs:  :count',
             'conflicts'    => 'Conflicts:         :count',
             'orphans'      => 'Orphaned rows:     :list',

@@ -210,10 +210,12 @@ return [
     |--------------------------------------------------------------------------
     | Built-in test icon set
     |--------------------------------------------------------------------------
-    | Bundled icons used for development and the package test suite.
+    | Bundled icons used for development and the package test suite. On only
+    | where those run (APP_ENV local or testing), so a production site never
+    | lists the fixture as a pack; ICHAVA_TEST_ICONS_ENABLED overrides it.
     */
     'test' => [
-        'enabled' => true,
+        'enabled' => env('ICHAVA_TEST_ICONS_ENABLED', in_array(env('APP_ENV'), ['local', 'testing'], true)),
         'path'    => null, // null → resources/assets/svg/test-icons
     ],
 
