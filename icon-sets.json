@@ -95,8 +95,9 @@
                 "icon": 2128,
                 "illustration": 0
             },
-            "visibility": "public"
+            "visibility": "public",
+            "latest_version": "0.1.0"
         }
     ],
-    "synced_at": "2026-11-25T11:53:41Z"
+    "synced_at": "2026-12-12T17:32:07Z"
 }
